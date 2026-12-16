@@ -1,0 +1,26 @@
+TEMPLATE RESMI NOTA DINAS KEDINASAN INTERNAL
+Nomor Dokumen: 005/TPL-01/KUKM/2026 (Versi 1.0)
+
+Bagian Kepala Nota Dinas:
+[KOP INSTANSI]
+NOTA DINAS
+Nomor: [Kode Klasifikasi]/[Nomor Urut]/[Unit Kerja]/[Tahun]
+
+Kepada Yth. : [Jabatan Penerima Nota Dinas]
+Dari        : [Jabatan Pengirim Nota Dinas]
+Tanggal     : [Tanggal Bulan Tahun]
+Sifat       : [Biasa / Penting / Segera]
+Lampiran    : [Jumlah Lampiran atau -]
+Hal         : [Pokok Perihal Singkat dan Jelas]
+
+Bagian Isi Nota Dinas:
+1. Pembuka: Menyebutkan dasar surat/disposisi atau latar belakang penyampaian informasi kedinasan.
+2. Substansi: Uraian singkat, padat, dan terstruktur mengenai usulan, laporan, atau permohonan arahan.
+3. Penutup: Kalimat penutup formal ("Demikian disampaikan, atas perhatian dan arahan Bapak/Ibu diucapkan terima kasih.").
+
+Bagian Penutup / Tanda Tangan:
+[Jabatan Pengirim],
+[Tanda Tangan / TTE]
+[Nama Lengkap dan Gelar]
+[Pangkat / Golongan]
+NIP. [18 Digit NIP]

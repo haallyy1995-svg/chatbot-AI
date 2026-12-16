@@ -1,0 +1,45 @@
+{
+  "name": "hallo-sobatku",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Hallo Sobatku - Smart Assistant ASN dan Pelayanan Publik berbasis Next.js, Gemini, dan File-Based Knowledge Base",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint",
+    "typecheck": "tsc --noEmit",
+    "test": "tsx --test tests/*.test.ts",
+    "kb:extract": "tsx scripts/extract-documents.ts",
+    "kb:build": "tsx scripts/build-knowledge-base.ts",
+    "kb:validate": "tsx scripts/validate-knowledge-base.ts"
+  },
+  "dependencies": {
+    "@google/genai": "^1.0.0",
+    "lucide-react": "^0.511.0",
+    "mammoth": "^1.9.0",
+    "next": "^15.3.3",
+    "pdf-parse": "^1.1.1",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "tesseract.js": "^6.0.1",
+    "xlsx": "^0.18.5",
+    "zod": "^3.25.0"
+  },
+  "devDependencies": {
+    "@eslint/eslintrc": "^3.3.1",
+    "@tailwindcss/postcss": "^4.1.8",
+    "@types/node": "^22.15.29",
+    "@types/pdf-parse": "^1.1.5",
+    "@types/react": "^19.1.6",
+    "@types/react-dom": "^19.1.5",
+    "eslint": "^9.28.0",
+    "eslint-config-next": "^15.3.3",
+    "tailwindcss": "^4.1.8",
+    "tsx": "^4.20.3",
+    "typescript": "^5.8.3"
+  },
+  "optionalDependencies": {
+    "@next/swc-wasm-nodejs": "^15.5.31"
+  }
+}

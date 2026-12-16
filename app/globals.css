@@ -1,0 +1,19 @@
+@import "tailwindcss";
+
+:root {
+  --bg-page: #f4f9ff;
+  --sky-primary: #0284c7;
+  --sky-bright: #0ea5e9;
+  --sky-soft: #e0f2fe;
+  --yellow-accent: #facc15;
+  --yellow-deep: #ca8a04;
+  --yellow-soft: #fef9c3;
+}
+
+body {
+  background-color: var(--bg-page);
+  color: #0f172a;
+  font-family: "Segoe UI", "Inter", system-ui, -apple-system, BlinkMacSystemFont,
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
