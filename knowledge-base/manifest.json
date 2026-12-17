@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-12-16T00:00:00Z",
+  "updatedAt": "2026-12-17T00:00:00Z",
   "documents": [
     {
       "documentId": "PUB-PEL-001",
@@ -69,6 +69,20 @@
       "status": "Published",
       "unitKerja": "Pemerintah Republik Indonesia",
       "filePath": "knowledge-base/public/regulasi/uu-nomor-25-tahun-1992.pdf",
+      "format": "pdf",
+      "requiresOcr": false
+    },
+    {
+      "documentId": "PUB-PRF-001",
+      "documentName": "Profil Dinas Koperasi, Usaha Kecil dan Menengah Kabupaten Deli Serdang Tahun 2025",
+      "category": "profil",
+      "accessMode": "PUBLIC",
+      "documentNumber": "500.3/PRF-01/KUKM/2026",
+      "version": "1.0",
+      "effectiveDate": "2026-01-01",
+      "status": "Published",
+      "unitKerja": "Dinas Koperasi dan Usaha Kecil dan Menengah Kabupaten Deli Serdang",
+      "filePath": "knowledge-base/public/profil/profil-dinas.pdf",
       "format": "pdf",
       "requiresOcr": false
     },
