@@ -151,9 +151,9 @@ export async function processChatRequest(
     });
     return {
       answer:
-        "**Fakta Dokumen:**\nInformasi yang sesuai dengan pertanyaan Anda belum ditemukan dalam basis pengetahuan resmi berstatus *Published* pada mode " +
+        "Halo! Untuk pertanyaan tersebut, datanya belum ditemukan dalam basis pengetahuan resmi kami pada mode " +
         mode +
-        ".\n\n**Catatan / Interpretasi AI:**\nSilakan perjelas kata kunci pertanyaan atau hubungi unit pengelola informasi instansi secara langsung.",
+        ".\n\nAgar bisa dibantu lebih tepat, Anda bisa coba:\n- Menuliskan kata kunci atau nama layanan yang lebih spesifik, atau\n- Menghubungi langsung unit layanan atau pengelola informasi instansi untuk konfirmasi lebih lanjut.\n\nAda pertanyaan lain yang bisa saya bantu?",
       mode,
       sources: [],
       model: cfg.geminiChatModel,
