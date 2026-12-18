@@ -54,11 +54,14 @@ export function Navbar({ onSessionChange }: NavbarProps) {
     onSessionChange?.({ role: "public", username: "Tamu Publik" });
   }
 
-  const navItems = [
-    { href: "/", label: "Chatbot", icon: Bot },
-    { href: "/knowledge", label: "Knowledge Base", icon: Database },
-    { href: "/processing", label: "Status Pemrosesan", icon: Activity },
-  ];
+  const navItems =
+    role === "admin"
+      ? [
+          { href: "/", label: "Chatbot", icon: Bot },
+          { href: "/knowledge", label: "Inventaris Dokumen", icon: Database },
+          { href: "/processing", label: "Status Pemrosesan", icon: Activity },
+        ]
+      : [{ href: "/", label: "Chatbot", icon: Bot }];
 
   const roleBadge =
     role === "admin"

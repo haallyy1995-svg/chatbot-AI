@@ -54,3 +54,35 @@ export const DocumentIdParamSchema = z
   .min(1)
   .max(80)
   .regex(/^[A-Za-z0-9_-]+$/, "Format Document ID tidak valid");
+
+export const MAX_UPLOAD_FILE_SIZE_BYTES = 15 * 1024 * 1024; // 15 MB
+
+export const UploadDocumentMetaSchema = z.object({
+  documentName: z
+    .string()
+    .trim()
+    .min(3, "Nama dokumen minimal 3 karakter")
+    .max(200, "Nama dokumen maksimal 200 karakter"),
+  category: z
+    .string()
+    .trim()
+    .min(2, "Kategori dokumen wajib diisi")
+    .max(60, "Kategori maksimal 60 karakter")
+    .regex(/^[A-Za-z0-9_-]+$/, "Kategori hanya boleh huruf, angka, _ atau -"),
+  description: z
+    .string()
+    .trim()
+    .max(1000, "Deskripsi dokumen maksimal 1000 karakter")
+    .optional()
+    .default(""),
+  accessMode: z.enum(["PUBLIC", "INTERNAL"]).default("PUBLIC"),
+  documentNumber: z.string().trim().max(100).optional(),
+  version: z.string().trim().min(1).max(30).default("1.0"),
+  effectiveDate: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/, "Tanggal efektif harus berformat YYYY-MM-DD")
+    .optional(),
+  status: z.enum(["Published", "Draft", "Archived"]).default("Published"),
+  unitKerja: z.string().trim().min(2).max(120).default("Administrator"),
+  requiresOcr: z.boolean().optional().default(false),
+});

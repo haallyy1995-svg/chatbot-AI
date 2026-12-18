@@ -1,3 +1,5 @@
+import fs from "fs";
+import path from "path";
 import kbIndexRaw from "@/src/generated/kb-index.json";
 import { getServerConfig } from "@/lib/config";
 import { cosineSimilarity } from "@/lib/kb/similarity";
@@ -9,9 +11,38 @@ import type {
   KnowledgeIndex,
 } from "@/types/knowledge";
 
-const rawIndex = kbIndexRaw as unknown as KnowledgeIndex;
+const fallbackIndex = kbIndexRaw as unknown as KnowledgeIndex;
+let cachedDiskIndex: KnowledgeIndex | null = null;
+let cachedMtimeMs = -1;
+
+export function getKnowledgeIndexPath(projectRoot = process.cwd()): string {
+  return path.join(projectRoot, "src", "generated", "kb-index.json");
+}
+
+export function invalidateKnowledgeIndexCache(): void {
+  cachedDiskIndex = null;
+  cachedMtimeMs = -1;
+}
+
+function loadLiveKnowledgeIndex(): KnowledgeIndex {
+  try {
+    const indexPath = getKnowledgeIndexPath();
+    const stat = fs.statSync(indexPath);
+    if (cachedDiskIndex && stat.mtimeMs === cachedMtimeMs) {
+      return cachedDiskIndex;
+    }
+    const raw = fs.readFileSync(indexPath, "utf8");
+    const parsed = JSON.parse(raw) as KnowledgeIndex;
+    cachedDiskIndex = parsed;
+    cachedMtimeMs = stat.mtimeMs;
+    return parsed;
+  } catch {
+    return fallbackIndex;
+  }
+}
 
 export function getKnowledgeIndex(): KnowledgeIndex {
+  const rawIndex = loadLiveKnowledgeIndex();
   const cfg = getServerConfig();
   if (!cfg.publicOnlyDeployment) {
     return rawIndex;

@@ -8,6 +8,7 @@ export interface ManifestDocument {
   documentId: string;
   documentName: string;
   category: string;
+  description?: string;
   accessMode: AccessMode;
   documentNumber: string;
   version: string;
@@ -17,6 +18,10 @@ export interface ManifestDocument {
   filePath: string;
   format: SupportedFormat;
   requiresOcr?: boolean;
+  fileSize?: number;
+  fileHash?: string;
+  uploadedAt?: string;
+  uploadedBy?: string;
 }
 
 export interface KnowledgeManifest {
@@ -59,12 +64,18 @@ export interface KnowledgeChunk {
   embedding: number[];
 }
 
-export type ProcessingStatus = "indexed" | "skipped_inactive" | "failed";
+export type ProcessingStatus =
+  | "waiting"
+  | "processing"
+  | "indexed"
+  | "skipped_inactive"
+  | "failed";
 
 export interface KnowledgeDocumentSummary extends ManifestDocument {
   chunkCount: number;
   updatedAt: string;
   processingStatus: ProcessingStatus;
+  kbSynced?: boolean;
   errorMessage?: string;
   ocrUsed: boolean;
   ocrNote?: string;

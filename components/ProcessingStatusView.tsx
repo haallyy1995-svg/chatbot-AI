@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import Link from "next/link";
 import { Activity, AlertTriangle, CheckCircle2, Cpu, GitBranch, Lock } from "lucide-react";
 import { AuthModal } from "@/components/AuthModal";
 import { Navbar } from "@/components/Navbar";
@@ -77,22 +78,36 @@ export function ProcessingStatusView() {
         </div>
 
         {role !== "admin" ? (
-          <div className="rounded-2xl border border-yellow-300 bg-yellow-50 p-6 text-center shadow-sm">
-            <Lock className="mx-auto mb-2 h-9 w-9 text-yellow-700" />
+          <div className="rounded-2xl border border-red-200 bg-red-50 p-6 text-center shadow-sm">
+            <Lock className="mx-auto mb-2 h-9 w-9 text-red-600" />
             <h2 className="text-lg font-bold text-slate-900">
-              Akses Khusus Administrator
+              {role === "asn"
+                ? "Akses Ditolak: Fitur Khusus Administrator"
+                : "Akses Khusus Administrator"}
             </h2>
-            <p className="mt-1 text-sm text-slate-600">
-              Masuk sebagai Admin untuk memantau konfigurasi embedding, log kegagalan dokumen, dan status indeks.
+            <p className="mx-auto mt-1 max-w-md text-sm text-slate-600">
+              {role === "asn"
+                ? "Anda saat ini masuk sebagai Pengguna (ASN). Halaman status pemrosesan Knowledge Base hanya dapat diakses oleh Administrator."
+                : "Masuk sebagai Admin untuk memantau konfigurasi embedding, log kegagalan dokumen, dan status indeks."}
             </p>
             {error && <p className="mt-2 text-xs font-semibold text-red-700">{error}</p>}
-            <button
-              type="button"
-              onClick={() => setAuthOpen(true)}
-              className="mt-4 rounded-xl bg-sky-600 px-5 py-2.5 text-sm font-bold text-white"
-            >
-              Masuk sebagai Admin
-            </button>
+            <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
+              <Link
+                href="/"
+                className="rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-bold text-slate-700 transition hover:bg-slate-50"
+              >
+                Kembali ke Chatbot
+              </Link>
+              {role === "public" && (
+                <button
+                  type="button"
+                  onClick={() => setAuthOpen(true)}
+                  className="rounded-xl bg-sky-600 px-5 py-2.5 text-sm font-bold text-white transition hover:bg-sky-700"
+                >
+                  Masuk sebagai Admin
+                </button>
+              )}
+            </div>
           </div>
         ) : loading ? (
           <div className="rounded-2xl border border-sky-200 bg-white p-8 text-center text-sm text-slate-500">

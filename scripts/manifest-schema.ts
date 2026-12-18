@@ -11,6 +11,7 @@ export const ManifestDocumentSchema = z.object({
     .regex(/^[A-Za-z0-9_-]+$/, "documentId hanya boleh huruf, angka, _ atau -"),
   documentName: z.string().trim().min(3),
   category: z.string().trim().min(2),
+  description: z.string().trim().max(1000).optional(),
   accessMode: z.enum(["PUBLIC", "INTERNAL"]),
   documentNumber: z.string().trim().min(1),
   version: z.string().trim().min(1),
@@ -22,12 +23,16 @@ export const ManifestDocumentSchema = z.object({
   filePath: z.string().trim().min(1),
   format: z.enum(["pdf", "docx", "xlsx", "txt", "markdown"]),
   requiresOcr: z.boolean().optional(),
+  fileSize: z.number().int().nonnegative().optional(),
+  fileHash: z.string().trim().optional(),
+  uploadedAt: z.string().trim().optional(),
+  uploadedBy: z.string().trim().optional(),
 });
 
 export const KnowledgeManifestSchema = z.object({
   schemaVersion: z.string().trim().min(1),
   updatedAt: z.string().trim().min(1),
-  documents: z.array(ManifestDocumentSchema).min(1),
+  documents: z.array(ManifestDocumentSchema),
 });
 
 export async function loadAndValidateManifest(
