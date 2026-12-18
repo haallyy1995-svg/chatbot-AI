@@ -5,6 +5,10 @@ export const metadata: Metadata = {
   title: "Hallo Sobatku — Smart Assistant ASN & Pelayanan Publik",
   description:
     "Asisten cerdas berbasis dokumen resmi untuk mendukung pekerjaan ASN dan menyediakan informasi pelayanan publik secara akurat dan transparan.",
+  icons: {
+    icon: "/images/sobatku-avatar.jpg",
+    apple: "/images/sobatku-avatar.jpg",
+  },
 };
 
 export default function RootLayout({

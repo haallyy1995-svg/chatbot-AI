@@ -72,8 +72,12 @@ export function Navbar({ onSessionChange }: NavbarProps) {
       <header className="sticky top-0 z-40 border-b border-sky-200/80 bg-gradient-to-r from-sky-700 via-sky-600 to-sky-500 text-white shadow-md">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6">
           <Link href="/" className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-yellow-400 text-slate-900 shadow-sm ring-2 ring-yellow-200">
-              <Bot className="h-6 w-6" />
+            <div className="h-10 w-10 overflow-hidden rounded-full bg-sky-600 shadow-sm ring-2 ring-yellow-300">
+              <img
+                src="/images/sobatku-avatar.jpg"
+                alt="Logo Hallo Sobatku"
+                className="h-full w-full object-cover object-top"
+              />
             </div>
             <div>
               <div className="flex items-center gap-2">

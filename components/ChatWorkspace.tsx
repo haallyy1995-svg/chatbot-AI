@@ -4,7 +4,6 @@ import React, { useCallback, useRef, useState } from "react";
 import {
   AlertCircle,
   BookOpen,
-  Bot,
   Briefcase,
   ChevronDown,
   ChevronUp,
@@ -243,8 +242,12 @@ export function ChatWorkspace() {
           <div className="flex-1 space-y-5 overflow-y-auto p-4 sm:p-6">
             {messages.length === 0 ? (
               <div className="mx-auto max-w-2xl py-8 text-center">
-                <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-sky-100 text-sky-700 ring-4 ring-yellow-200/80">
-                  <Bot className="h-7 w-7" />
+                <div className="mx-auto mb-4 h-20 w-20 overflow-hidden rounded-full bg-sky-600 shadow-md ring-4 ring-yellow-300/90">
+                  <img
+                    src="/images/sobatku-avatar.jpg"
+                    alt="Avatar Hallo Sobatku"
+                    className="h-full w-full object-cover object-top"
+                  />
                 </div>
                 <h2 className="text-lg font-bold text-slate-900">
                   {mode === "INTERNAL"
@@ -280,8 +283,12 @@ export function ChatWorkspace() {
                     className={`flex gap-3 ${isUser ? "justify-end" : "justify-start"}`}
                   >
                     {!isUser && (
-                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-sky-600 text-white shadow-xs">
-                        <Bot className="h-5 w-5" />
+                      <div className="h-9 w-9 shrink-0 overflow-hidden rounded-full bg-sky-600 shadow-xs ring-2 ring-sky-200">
+                        <img
+                          src="/images/sobatku-avatar.jpg"
+                          alt="Hallo Sobatku"
+                          className="h-full w-full object-cover object-top"
+                        />
                       </div>
                     )}
 
@@ -364,8 +371,15 @@ export function ChatWorkspace() {
 
             {loading && (
               <div className="flex items-center gap-3">
-                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-sky-600 text-white">
-                  <Loader2 className="h-5 w-5 animate-spin" />
+                <div className="relative h-9 w-9 shrink-0">
+                  <img
+                    src="/images/sobatku-avatar.jpg"
+                    alt="Hallo Sobatku sedang mengetik"
+                    className="h-full w-full rounded-full object-cover object-top ring-2 ring-sky-300"
+                  />
+                  <span className="absolute -right-1 -bottom-1 flex h-4 w-4 items-center justify-center rounded-full bg-sky-600 text-white ring-2 ring-white">
+                    <Loader2 className="h-2.5 w-2.5 animate-spin" />
+                  </span>
                 </div>
                 <div className="rounded-2xl border border-sky-200 bg-sky-50 px-4 py-3 text-sm font-medium text-sky-800">
                   Menelusuri indeks pengetahuan dan menyusun jawaban berbasis sumber resmi...
