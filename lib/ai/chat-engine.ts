@@ -49,6 +49,16 @@ export class KnowledgeIndexUnavailableError extends Error {
   }
 }
 
+function sanitizeAnswerText(text: string): string {
+  return text
+    .replace(/^\s*#{1,6}\s*/gm, "")
+    .replace(/^\s*\*\s+/gm, "- ")
+    .replace(/\*{1,3}/g, "")
+    .replace(/^\s*(?:Fakta Dokumen|Catatan Praktis|Catatan\s*\/\s*Interpretasi AI)\s*:\s*/gim, "")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+}
+
 async function defaultGenerateAnswer(params: {
   model: string;
   systemInstruction: string;
@@ -165,12 +175,13 @@ export async function processChatRequest(
   // 5. Kirim konteks ke Gemini dengan prompt ketat
   const systemInstruction = buildSystemPrompt(mode);
   const prompt = buildContextPrompt(question, sources);
-  const answer = await generateFn({
+  const rawAnswer = await generateFn({
     model: cfg.geminiChatModel,
     systemInstruction,
     prompt,
     history,
   });
+  const answer = sanitizeAnswerText(rawAnswer);
 
   logInfo("chat_completed", {
     mode,

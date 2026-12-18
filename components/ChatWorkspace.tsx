@@ -3,11 +3,7 @@
 import React, { useCallback, useRef, useState } from "react";
 import {
   AlertCircle,
-  BookOpen,
   Briefcase,
-  ChevronDown,
-  ChevronUp,
-  FileText,
   Globe,
   Loader2,
   Lock,
@@ -50,7 +46,6 @@ export function ChatWorkspace() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [authModalOpen, setAuthModalOpen] = useState(false);
-  const [expandedSources, setExpandedSources] = useState<Record<string, boolean>>({});
   const bottomRef = useRef<HTMLDivElement | null>(null);
 
   const handleSessionChange = useCallback(
@@ -136,7 +131,6 @@ export function ChatWorkspace() {
       };
 
       setMessages((prev) => [...prev, assistantMsg]);
-      setExpandedSources((prev) => ({ ...prev, [assistantMsg.id]: true }));
       setTimeout(() => {
         bottomRef.current?.scrollIntoView({ behavior: "smooth" });
       }, 60);
@@ -171,9 +165,9 @@ export function ChatWorkspace() {
                 Asisten Cerdas Hallo Sobatku
               </h1>
               <p className="mt-1 text-sm text-slate-600">
-                Jawaban disusun hanya dari dokumen berstatus{" "}
-                <span className="font-semibold text-sky-700">Published</span>{" "}
-                beserta sitasi nomor dokumen, versi, dan halaman.
+                Jawaban disusun akurat dan ramah hanya berdasarkan dokumen resmi
+                instansi berstatus{" "}
+                <span className="font-semibold text-sky-700">Published</span>.
               </p>
             </div>
 
@@ -275,7 +269,6 @@ export function ChatWorkspace() {
             ) : (
               messages.map((msg) => {
                 const isUser = msg.role === "user";
-                const showSources = expandedSources[msg.id] ?? false;
 
                 return (
                   <div
@@ -307,56 +300,6 @@ export function ChatWorkspace() {
                       </div>
 
                       <div className="whitespace-pre-wrap">{msg.content}</div>
-
-                      {!isUser && msg.sources && msg.sources.length > 0 && (
-                        <div className="mt-4 border-t border-sky-200/80 pt-3">
-                          <button
-                            type="button"
-                            onClick={() =>
-                              setExpandedSources((prev) => ({
-                                ...prev,
-                                [msg.id]: !showSources,
-                              }))
-                            }
-                            className="inline-flex items-center gap-1.5 rounded-lg bg-yellow-100 px-2.5 py-1 text-xs font-bold text-yellow-900 ring-1 ring-yellow-300 transition hover:bg-yellow-200"
-                          >
-                            <BookOpen className="h-3.5 w-3.5" />
-                            Referensi Sumber ({msg.sources.length})
-                            {showSources ? (
-                              <ChevronUp className="h-3.5 w-3.5" />
-                            ) : (
-                              <ChevronDown className="h-3.5 w-3.5" />
-                            )}
-                          </button>
-
-                          {showSources && (
-                            <div className="mt-2.5 grid gap-2">
-                              {msg.sources.map((src) => (
-                                <div
-                                  key={src.chunkId}
-                                  className="rounded-xl border border-sky-200 bg-white p-3 text-xs"
-                                >
-                                  <div className="flex flex-wrap items-center justify-between gap-2">
-                                    <span className="inline-flex items-center gap-1.5 font-bold text-sky-800">
-                                      <FileText className="h-3.5 w-3.5 text-sky-600" />
-                                      {src.documentName}
-                                    </span>
-                                    <span className="rounded-full bg-sky-100 px-2 py-0.5 text-[10px] font-bold text-sky-800">
-                                      Skor: {(src.similarityScore * 100).toFixed(1)}%
-                                    </span>
-                                  </div>
-                                  <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-slate-600">
-                                    <span>No: {src.documentNumber}</span>
-                                    <span>Versi: {src.version}</span>
-                                    <span>Halaman: {src.pageNumber}</span>
-                                    <span>Bagian: {src.sectionOrArticle}</span>
-                                  </div>
-                                </div>
-                              ))}
-                            </div>
-                          )}
-                        </div>
-                      )}
                     </div>
 
                     {isUser && (
