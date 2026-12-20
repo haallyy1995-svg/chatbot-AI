@@ -1,4 +1,5 @@
 import fs from "fs";
+import os from "os";
 import path from "path";
 import kbIndexRaw from "@/src/generated/kb-index.json";
 import { getServerConfig } from "@/lib/config";
@@ -15,7 +16,22 @@ const fallbackIndex = kbIndexRaw as unknown as KnowledgeIndex;
 let cachedDiskIndex: KnowledgeIndex | null = null;
 let cachedMtimeMs = -1;
 
+export function getRuntimeOverlayRoot(): string {
+  return path.join(os.tmpdir(), "hallo-sobatku-kb");
+}
+
 export function getKnowledgeIndexPath(projectRoot = process.cwd()): string {
+  if (projectRoot === process.cwd()) {
+    const overlayPath = path.join(
+      getRuntimeOverlayRoot(),
+      "src",
+      "generated",
+      "kb-index.json"
+    );
+    if (fs.existsSync(overlayPath)) {
+      return overlayPath;
+    }
+  }
   return path.join(projectRoot, "src", "generated", "kb-index.json");
 }
 

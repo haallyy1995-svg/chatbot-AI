@@ -180,19 +180,29 @@ export function KnowledgeDashboard() {
         `/api/kb/documents/${encodeURIComponent(deleteTarget.documentId)}`,
         { method: "DELETE" }
       );
-      const data = await res.json();
+      const rawText = await res.text();
+      let data: { error?: string; removedChunks?: number } = {};
+      try {
+        data = rawText ? JSON.parse(rawText) : {};
+      } catch {
+        data = {};
+      }
+
       if (!res.ok) {
-        setDeleteError(data.error || "Gagal menghapus dokumen.");
+        setDeleteError(
+          data.error ||
+            `Gagal menghapus dokumen (HTTP ${res.status}). Silakan coba lagi.`
+        );
         setDeleting(false);
         return;
       }
 
-      setDocuments((prev) =>
-        prev.filter((d) => d.documentId !== deleteTarget.documentId)
-      );
+      const deletedId = deleteTarget.documentId;
+      const deletedName = deleteTarget.documentName;
+      setDocuments((prev) => prev.filter((d) => d.documentId !== deletedId));
       setToast({
         type: "success",
-        message: `Dokumen "${deleteTarget.documentName}" berhasil dihapus dari inventaris dan knowledge base (${data.removedChunks ?? 0} chunk dihapus).`,
+        message: `Dokumen berhasil dihapus: "${deletedName}" (${data.removedChunks ?? 0} chunk dihapus dari knowledge base).`,
       });
       setDeleteTarget(null);
     } catch {
@@ -466,7 +476,100 @@ export function KnowledgeDashboard() {
                   </p>
                 </div>
               ) : (
-                <table className="w-full min-w-[1050px] text-left text-sm">
+                <>
+                  {/* Tampilan Mobile (Kartu Responsif) */}
+                  <div className="divide-y divide-sky-100 md:hidden">
+                    {paginatedDocs.map((doc) => {
+                      const badge = getProcessingStatusBadge(doc.processingStatus);
+                      const BadgeIcon = badge.icon;
+                      const displayDate = doc.uploadedAt || doc.updatedAt;
+                      return (
+                        <div key={doc.documentId} className="space-y-3 p-4">
+                          <div className="flex items-start justify-between gap-2">
+                            <div className="flex items-start gap-2">
+                              <FileText className="mt-0.5 h-4 w-4 shrink-0 text-sky-600" />
+                              <div>
+                                <div className="font-bold text-slate-900">
+                                  {doc.documentName}
+                                </div>
+                                <div className="text-[11px] text-slate-500">
+                                  {doc.documentId} • {doc.category} • {doc.format.toUpperCase()} ({formatFileSize(doc.fileSize)})
+                                </div>
+                              </div>
+                            </div>
+                            <span
+                              className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                                doc.accessMode === "INTERNAL"
+                                  ? "bg-yellow-100 text-yellow-900"
+                                  : "bg-sky-100 text-sky-800"
+                              }`}
+                            >
+                              {doc.accessMode}
+                            </span>
+                          </div>
+                          {doc.description && (
+                            <p className="text-xs text-slate-600">{doc.description}</p>
+                          )}
+                          <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                            <span
+                              className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 font-bold ${badge.className}`}
+                            >
+                              <BadgeIcon
+                                className={`h-3 w-3 ${
+                                  doc.processingStatus === "processing" ? "animate-spin" : ""
+                                }`}
+                              />
+                              {badge.label}
+                            </span>
+                            <span className="text-slate-500">
+                              {doc.chunkCount} chunks • {new Date(displayDate).toLocaleDateString("id-ID")}
+                            </span>
+                          </div>
+                          <div className="flex flex-wrap items-center gap-2 pt-1">
+                            <Link
+                              href={`/knowledge/${doc.documentId}`}
+                              className="inline-flex items-center gap-1 rounded-lg bg-sky-600 px-2.5 py-1.5 text-xs font-bold text-white"
+                            >
+                              <Eye className="h-3.5 w-3.5" />
+                              Detail
+                            </Link>
+                            <a
+                              href={`/api/kb/documents/${encodeURIComponent(doc.documentId)}/download`}
+                              className="inline-flex items-center gap-1 rounded-lg border border-sky-200 bg-white px-2.5 py-1.5 text-xs font-bold text-sky-700"
+                            >
+                              <Download className="h-3.5 w-3.5" />
+                              Unduh
+                            </a>
+                            {doc.processingStatus === "failed" && (
+                              <button
+                                type="button"
+                                disabled={reprocessingId === doc.documentId}
+                                onClick={() => handleReprocess(doc)}
+                                className="inline-flex items-center gap-1 rounded-lg bg-amber-500 px-2.5 py-1.5 text-xs font-bold text-white disabled:opacity-50"
+                              >
+                                <RefreshCw className="h-3.5 w-3.5" />
+                                Proses Ulang
+                              </button>
+                            )}
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setDeleteError(null);
+                                setDeleteTarget(doc);
+                              }}
+                              className="inline-flex items-center gap-1 rounded-lg bg-red-50 px-2.5 py-1.5 text-xs font-bold text-red-700 ring-1 ring-red-200"
+                            >
+                              <Trash2 className="h-3.5 w-3.5" />
+                              Hapus
+                            </button>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                  {/* Tampilan Desktop (Tabel) */}
+                  <table className="hidden w-full min-w-[1050px] text-left text-sm md:table">
                   <thead className="border-b border-sky-100 bg-sky-50 text-xs font-bold uppercase text-sky-900">
                     <tr>
                       <th className="px-4 py-3">Dokumen &amp; Deskripsi</th>
@@ -615,7 +718,8 @@ export function KnowledgeDashboard() {
                       );
                     })}
                   </tbody>
-                </table>
+                  </table>
+                </>
               )}
             </div>
 

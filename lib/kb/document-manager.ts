@@ -1,4 +1,5 @@
 import crypto from "crypto";
+import { constants as fsConstants } from "fs";
 import fs from "fs/promises";
 import path from "path";
 import { generateEmbedding } from "@/lib/ai/embedding-service";
@@ -9,7 +10,7 @@ import {
 } from "@/lib/kb/chunker";
 import { extractDocumentFromManifest } from "@/lib/kb/document-parser";
 import {
-  getKnowledgeIndexPath,
+  getRuntimeOverlayRoot,
   invalidateKnowledgeIndexCache,
 } from "@/lib/kb/knowledge-engine";
 import { logError, logInfo } from "@/lib/security/logger";
@@ -158,6 +159,45 @@ function resolveSafeKbPath(projectRoot: string, relativeFilePath: string): strin
   return resolved;
 }
 
+async function resolveStorageRoot(explicitRoot?: string): Promise<string> {
+  if (explicitRoot) return explicitRoot;
+  const cwd = process.cwd();
+  try {
+    await fs.access(path.join(cwd, "src", "generated"), fsConstants.W_OK);
+    await fs.access(path.join(cwd, "knowledge-base"), fsConstants.W_OK);
+    return cwd;
+  } catch {
+    // Fallback ke direktori sementara (/tmp/hallo-sobatku-kb) pada runtime read-only (mis. Vercel)
+    const overlayRoot = getRuntimeOverlayRoot();
+    const overlayManifest = path.join(overlayRoot, "knowledge-base", "manifest.json");
+    const overlayIndex = path.join(overlayRoot, "src", "generated", "kb-index.json");
+
+    try {
+      await fs.access(overlayManifest);
+    } catch {
+      await fs.mkdir(path.dirname(overlayManifest), { recursive: true });
+      const baseManifest = await fs.readFile(
+        path.join(cwd, "knowledge-base", "manifest.json"),
+        "utf8"
+      ).catch(() => JSON.stringify({ schemaVersion: "1.0.0", updatedAt: new Date().toISOString(), documents: [] }));
+      await fs.writeFile(overlayManifest, baseManifest, "utf8");
+    }
+
+    try {
+      await fs.access(overlayIndex);
+    } catch {
+      await fs.mkdir(path.dirname(overlayIndex), { recursive: true });
+      const baseIndex = await fs.readFile(
+        path.join(cwd, "src", "generated", "kb-index.json"),
+        "utf8"
+      );
+      await fs.writeFile(overlayIndex, baseIndex, "utf8");
+    }
+
+    return overlayRoot;
+  }
+}
+
 async function writeJsonAtomic(targetPath: string, data: unknown): Promise<void> {
   await fs.mkdir(path.dirname(targetPath), { recursive: true });
   const tempPath = `${targetPath}.tmp.${process.pid}.${Date.now()}`;
@@ -180,7 +220,7 @@ async function readManifest(projectRoot: string): Promise<KnowledgeManifest> {
 }
 
 async function readKnowledgeIndex(projectRoot: string): Promise<KnowledgeIndex> {
-  const indexPath = getKnowledgeIndexPath(projectRoot);
+  const indexPath = path.join(projectRoot, "src", "generated", "kb-index.json");
   try {
     const raw = await fs.readFile(indexPath, "utf8");
     return JSON.parse(raw) as KnowledgeIndex;
@@ -285,7 +325,13 @@ async function indexSingleDocument(
     };
   }
 
-  const extracted = await extractDocumentFromManifest(doc, projectRoot);
+  let extractionRoot = projectRoot;
+  try {
+    await fs.access(resolveSafeKbPath(projectRoot, doc.filePath));
+  } catch {
+    extractionRoot = process.cwd();
+  }
+  const extracted = await extractDocumentFromManifest(doc, extractionRoot);
   const rawChunks = chunkExtractedDocument(extracted, {
     targetTokens: index.chunkTargetTokens || DEFAULT_TARGET_TOKENS,
     overlapTokens: index.chunkOverlapTokens || DEFAULT_OVERLAP_TOKENS,
@@ -318,14 +364,14 @@ export async function addAndIndexDocument(
   input: UploadDocumentInput,
   options?: DocumentManagerOptions
 ): Promise<{ document: KnowledgeDocumentSummary; indexed: boolean; errorMessage?: string }> {
-  const projectRoot = options?.projectRoot ?? process.cwd();
+  const projectRoot = await resolveStorageRoot(options?.projectRoot);
   const embedFn = options?.embedFn ?? ((text: string) => generateEmbedding(text));
 
   const format = validateFileBuffer(input.fileName, input.buffer);
   const fileHash = crypto.createHash("sha256").update(input.buffer).digest("hex");
 
   const manifestPath = path.join(projectRoot, "knowledge-base", "manifest.json");
-  const indexPath = getKnowledgeIndexPath(projectRoot);
+  const indexPath = path.join(projectRoot, "src", "generated", "kb-index.json");
   const manifest = await readManifest(projectRoot);
   const currentIndex = await readKnowledgeIndex(projectRoot);
 
@@ -484,7 +530,7 @@ export async function reprocessDocumentById(
   actor: string,
   options?: DocumentManagerOptions
 ): Promise<{ document: KnowledgeDocumentSummary; indexed: boolean; errorMessage?: string }> {
-  const projectRoot = options?.projectRoot ?? process.cwd();
+  const projectRoot = await resolveStorageRoot(options?.projectRoot);
   const embedFn = options?.embedFn ?? ((text: string) => generateEmbedding(text));
 
   const manifest = await readManifest(projectRoot);
@@ -493,7 +539,7 @@ export async function reprocessDocumentById(
     throw new DocumentNotFoundError(`Dokumen dengan ID "${documentId}" tidak ditemukan.`);
   }
 
-  const indexPath = getKnowledgeIndexPath(projectRoot);
+  const indexPath = path.join(projectRoot, "src", "generated", "kb-index.json");
   const currentIndex = await readKnowledgeIndex(projectRoot);
 
   let nextIndex: KnowledgeIndex = {
@@ -581,9 +627,9 @@ export async function deleteDocumentById(
   removedChunks: number;
   fileDeleted: boolean;
 }> {
-  const projectRoot = options?.projectRoot ?? process.cwd();
+  const projectRoot = await resolveStorageRoot(options?.projectRoot);
   const manifestPath = path.join(projectRoot, "knowledge-base", "manifest.json");
-  const indexPath = getKnowledgeIndexPath(projectRoot);
+  const indexPath = path.join(projectRoot, "src", "generated", "kb-index.json");
 
   const manifestSnapshot = await readManifest(projectRoot);
   const indexSnapshot = await readKnowledgeIndex(projectRoot);
@@ -680,8 +726,9 @@ export async function deleteDocumentById(
 
 export async function getDocumentFileForDownload(
   documentId: string,
-  projectRoot = process.cwd()
+  explicitRoot?: string
 ): Promise<{ buffer: Buffer; fileName: string; mimeType: string }> {
+  const projectRoot = await resolveStorageRoot(explicitRoot);
   const manifest = await readManifest(projectRoot);
   const index = await readKnowledgeIndex(projectRoot);
 
@@ -694,7 +741,13 @@ export async function getDocumentFileForDownload(
   }
 
   const absPath = resolveSafeKbPath(projectRoot, doc.filePath);
-  const buffer = await fs.readFile(absPath);
+  let buffer: Buffer;
+  try {
+    buffer = await fs.readFile(absPath);
+  } catch {
+    const fallbackPath = resolveSafeKbPath(process.cwd(), doc.filePath);
+    buffer = await fs.readFile(fallbackPath);
+  }
   const fileName = path.basename(absPath);
   const mimeType = FORMAT_TO_MIME[doc.format] ?? "application/octet-stream";
 

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -26,6 +26,8 @@ export function Navbar({ onSessionChange }: NavbarProps) {
   const [username, setUsername] = useState<string>("Tamu Publik");
   const [authOpen, setAuthOpen] = useState(false);
   const [mobileMenu, setMobileMenu] = useState(false);
+  const onSessionChangeRef = useRef(onSessionChange);
+  onSessionChangeRef.current = onSessionChange;
 
   useEffect(() => {
     let active = true;
@@ -37,7 +39,7 @@ export function Navbar({ onSessionChange }: NavbarProps) {
         const nextUser: string = data.username || "Tamu Publik";
         setRole(nextRole);
         setUsername(nextUser);
-        onSessionChange?.({ role: nextRole, username: nextUser });
+        onSessionChangeRef.current?.({ role: nextRole, username: nextUser });
       })
       .catch(() => {
         // Pertahankan default tamu publik
@@ -45,7 +47,7 @@ export function Navbar({ onSessionChange }: NavbarProps) {
     return () => {
       active = false;
     };
-  }, [onSessionChange]);
+  }, []);
 
   async function handleLogout() {
     await fetch("/api/auth/session", { method: "DELETE" });
